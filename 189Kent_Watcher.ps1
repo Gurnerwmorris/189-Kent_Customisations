@@ -33,6 +33,12 @@ function XlStr($raw) {
     $s = "$raw".Trim().Replace('\','\\').Replace('"','\"').Replace("`n",' ').Replace("`r",'')
     return ('"' + $s + '"')
 }
+# Like XlStr but keeps line breaks (as \n), for multi-line cells such as special conditions
+function XlStrLines($raw) {
+    if ($null -eq $raw -or "$raw".Trim() -eq "") { return "null" }
+    $s = "$raw".Trim().Replace('\','\\').Replace('"','\"').Replace("`r",'').Replace("`n",'\n')
+    return ('"' + $s + '"')
+}
 function XlNum($raw) {
     if ($null -eq $raw -or "$raw".Trim() -eq "") { return "null" }
     try { return [long]$raw } catch { return "null" }
@@ -97,7 +103,8 @@ function Export-Data {
                 planning=$ws.Cells($r,(ColNum "AQ")).Value2      # AQ: 4.2 Planning / DA Modification Submission
                 modApproval=$ws.Cells($r,(ColNum "AR")).Value2   # AR: 4.3 Modification Approval
                 completionDeadline=$ws.Cells($r,(ColNum "AS")).Value2 # AS: 4.4 Project Completion Deadline / Registration of Strata Plan
-                lead=$ws.Cells($r,(ColNum "BH")).Value2          # BH: COMMS LEAD (BG is now CONTRACT - SPECIAL CONDITIONS)
+                specialConditions=$ws.Cells($r,(ColNum "BG")).Value2  # BG: CONTRACT - SPECIAL CONDITIONS
+                lead=$ws.Cells($r,(ColNum "BH")).Value2          # BH: COMMS LEAD
                 bespokeLink=$(
                     $auCol = ColNum "AV"                         # AV: BESPOKE PLAN
                     $hlUrl = $null
@@ -167,7 +174,7 @@ function Export-Data {
                     "layoutDesign:$(XlBool $u.layoutDesign),cad:$(XlBool $u.cad),qsEst:$(XlBool $u.qsEst),confirm:$(XlBool $u.confirm)," +
                     "builder:$(XlBool $u.builder),commercial:$(XlBool $u.commercial)," +
                     "dovApproval:$(XlBool $u.dovApproval),holdSteps:$holdSteps,bic:$(XlStr $u.bic)," +
-                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps)," +
+                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps),specialConditions:$(XlStrLines $u.specialConditions)," +
                     "correspondence:$(XlStr $u.correspondence)," +
                     "bespokeLink:$(XlStr $u.bespokeLink)}$comma"
             $lines.Add($line)
