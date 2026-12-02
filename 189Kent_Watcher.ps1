@@ -97,7 +97,7 @@ function Export-Data {
                 planning=$ws.Cells($r,(ColNum "AQ")).Value2      # AQ: 4.2 Planning / DA Modification Submission
                 modApproval=$ws.Cells($r,(ColNum "AR")).Value2   # AR: 4.3 Modification Approval
                 completionDeadline=$ws.Cells($r,(ColNum "AS")).Value2 # AS: 4.4 Project Completion Deadline / Registration of Strata Plan
-                lead=$ws.Cells($r,(ColNum "BG")).Value2          # BG: COMMS LEAD
+                lead=$ws.Cells($r,(ColNum "BH")).Value2          # BH: COMMS LEAD (BG is now CONTRACT - SPECIAL CONDITIONS)
                 bespokeLink=$(
                     $auCol = ColNum "AV"                         # AV: BESPOKE PLAN
                     $hlUrl = $null
