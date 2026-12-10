@@ -43,6 +43,11 @@ function XlNum($raw) {
     if ($null -eq $raw -or "$raw".Trim() -eq "") { return "null" }
     try { return [long]$raw } catch { return "null" }
 }
+# Number that may have decimals (e.g. 1102.5), written with a "." decimal point
+function XlDec($raw) {
+    if ($null -eq $raw -or "$raw".Trim() -eq "") { return "null" }
+    try { return ([double]$raw).ToString([System.Globalization.CultureInfo]::InvariantCulture) } catch { return "null" }
+}
 
 function Export-Data {
     Write-Host "$(Get-Date -Format 'HH:mm:ss')  Reading Excel data..."
@@ -142,6 +147,18 @@ function Export-Data {
             $r++
         }
 
+        # Gurner design fees per unit: sheet "Gurner Design Fees", unit in column B, fee in column E
+        # ("Total Billable Value of Hours"), rows from 5 until the "Total" row or a blank unit.
+        $designFees = @{}
+        try {
+            $fs = $wb.Sheets.Item("Gurner Design Fees")
+            for ($fr = 5; $fr -le 200; $fr++) {
+                $fu = "$($fs.Cells($fr, (ColNum "B")).Value2)".Trim()
+                if ($fu -eq "" -or $fu -eq "Total") { break }
+                $designFees[$fu.ToUpper()] = $fs.Cells($fr, (ColNum "E")).Value2
+            }
+        } catch { Write-Host "  (Gurner Design Fees sheet not read: $_)" }
+
         $lines = [System.Collections.Generic.List[string]]::new()
         $lines.Add("// Auto-generated from 189Kent_CoSTracker.xlsx")
         $lines.Add("// Last updated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
@@ -174,7 +191,7 @@ function Export-Data {
                     "layoutDesign:$(XlBool $u.layoutDesign),cad:$(XlBool $u.cad),qsEst:$(XlBool $u.qsEst),confirm:$(XlBool $u.confirm)," +
                     "builder:$(XlBool $u.builder),commercial:$(XlBool $u.commercial)," +
                     "dovApproval:$(XlBool $u.dovApproval),holdSteps:$holdSteps,bic:$(XlStr $u.bic)," +
-                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps),specialConditions:$(XlStrLines $u.specialConditions)," +
+                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps),specialConditions:$(XlStrLines $u.specialConditions),designFees:$(XlDec $designFees["$($u.unit)".Trim().ToUpper()])," +
                     "correspondence:$(XlStr $u.correspondence)," +
                     "bespokeLink:$(XlStr $u.bespokeLink)}$comma"
             $lines.Add($line)

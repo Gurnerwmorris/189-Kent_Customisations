@@ -814,6 +814,7 @@ function UnitsTab(props){
       spec:function(u){return u.spec||"";},
       sketch:function(u){return u.sketch?1:0;},
       curStatus:function(u){return u.curStatus||"";},
+      designFees:function(u){return u.designFees==null?-1:u.designFees;},
       bic:function(u){return u.bic||"";},
       exchanged:function(u){return u.exchanged||"";},
       amalg:function(u){return u.amalgamation||"";},
@@ -852,8 +853,8 @@ function UnitsTab(props){
     ),
     // Table
     h("div",{style:{background:"#ffffff",border:"1px solid #e0dbd2",borderRadius:4,overflowX:"auto"}},
-      h("div",{style:{minWidth:"2040px"}},
-      h("div",{style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 1fr 36px",
+      h("div",{style:{minWidth:"2140px"}},
+      h("div",{style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 1fr 36px",
         padding:"10px 16px",borderBottom:"1px solid #ebe7e0",alignItems:"start"}},
         [
           {label:"Unit",        key:"unit"},
@@ -870,6 +871,7 @@ function UnitsTab(props){
           {label:"Exchanged Date", key:"exchanged"},
           {label:"Cur. Status", key:"curStatus"},
           {label:"Special Conditions", key:null},
+          {label:"Gurner Design Fees", key:"designFees"},
           {label:"Next Steps",  key:null},
           {label:"",            key:null},
         ].map(function(col){
@@ -894,7 +896,7 @@ function UnitsTab(props){
           var stage=getStage(u);
           var hasAction=!!(u.bic&&u.nextSteps);
           return h("div",{key:u.unit,
-            style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 1fr 36px",
+            style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 1fr 36px",
               padding:"0",borderBottom:"1px solid #ebe7e0",transition:"background 0.1s",cursor:"default"}},
             // Unit col
             h("div",{style:{padding:"0 14px",display:"flex",alignItems:"stretch"}},
@@ -977,6 +979,11 @@ function UnitsTab(props){
               overflow:"hidden",display:"-webkit-box",WebkitLineClamp:4,WebkitBoxOrient:"vertical",whiteSpace:"pre-line"}},
               u.specialConditions ? u.specialConditions.split(/\n/).map(function(line){ return line.trim(); }).filter(Boolean).join("\n")
                                   : h("span",{style:{color:"#ccc7be",fontSize:11}},"—")
+            ),
+            // Gurner Design Fees (tracker sheet "Gurner Design Fees", column E "Total Billable Value of Hours")
+            h("div",{style:{padding:"10px 10px 10px 4px",fontSize:11,color:"#3a3631",textAlign:"right",whiteSpace:"nowrap"}},
+              u.designFees==null ? h("span",{style:{color:"#ccc7be"}},"—")
+                : "$"+Number(u.designFees).toLocaleString("en-AU",{minimumFractionDigits:u.designFees%1?2:0,maximumFractionDigits:2})
             ),
             // Next Steps
             h("div",{style:{padding:"10px 8px 10px 0",fontSize:11,color:"#666",
