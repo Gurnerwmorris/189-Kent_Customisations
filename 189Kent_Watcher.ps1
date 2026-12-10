@@ -151,11 +151,18 @@ function Export-Data {
         # ("Total Billable Value of Hours"), rows from 5 until the "Total" row or a blank unit.
         $designFees = @{}
         $designBudgets = @{}
+        $designFeesTotal = $null      # the sheet's own "Total" row, column E (total billed value to date)
+        $designBudgetTotal = $null    # the "Total" row, column F
         try {
             $fs = $wb.Sheets.Item("Gurner Design Fees")
             for ($fr = 5; $fr -le 200; $fr++) {
                 $fu = "$($fs.Cells($fr, (ColNum "B")).Value2)".Trim()
-                if ($fu -eq "" -or $fu -eq "Total") { break }
+                if ($fu -eq "Total") {
+                    $designFeesTotal = $fs.Cells($fr, (ColNum "E")).Value2
+                    $designBudgetTotal = $fs.Cells($fr, (ColNum "F")).Value2
+                    break
+                }
+                if ($fu -eq "") { break }
                 $designFees[$fu.ToUpper()] = $fs.Cells($fr, (ColNum "E")).Value2
                 $designBudgets[$fu.ToUpper()] = $fs.Cells($fr, (ColNum "F")).Value2   # F: Total Design Budget Provided
             }
@@ -201,6 +208,8 @@ function Export-Data {
         $lines.Add("];")
         $ts = Get-Date -Format 'dd MMM yyyy HH:mm'
         $lines.Add('window.EXCEL_LAST_UPDATED = "' + $ts + '";')
+        $lines.Add('window.DESIGN_FEES_TOTAL = ' + (XlDec $designFeesTotal) + ';   // Gurner Design Fees sheet, Total row, column E')
+        $lines.Add('window.DESIGN_BUDGET_TOTAL = ' + (XlDec $designBudgetTotal) + ';  // Gurner Design Fees sheet, Total row, column F')
 
         [System.IO.File]::WriteAllLines($JsPath, $lines, [System.Text.Encoding]::UTF8)
         Write-Host "$(Get-Date -Format 'HH:mm:ss')  Done - $($rows.Count) units exported to 189Kent_data.js"

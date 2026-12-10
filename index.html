@@ -1010,7 +1010,22 @@ function UnitsTab(props){
             )
           );
         })
-      )
+      ),
+      // Totals row — total billed value to date = Gurner Design Fees sheet, cell E17 (the sheet's Total row)
+      (function(){
+        function money(v){ return v==null ? "—" : "$"+Number(v).toLocaleString("en-AU",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); }
+        var feesTotal = typeof window.DESIGN_FEES_TOTAL==="number" ? window.DESIGN_FEES_TOTAL : null;
+        var budgetTotal = typeof window.DESIGN_BUDGET_TOTAL==="number" ? window.DESIGN_BUDGET_TOTAL : null;
+        return h("div",{style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 100px 1fr 36px",
+            borderTop:"2px solid #d5cfc5",background:"#faf8f4",alignItems:"center"}},
+          h("div",{style:{gridColumn:"1 / 15",padding:"10px 14px",fontSize:11,fontWeight:600,color:"#2a2520",letterSpacing:"0.04em"}},
+            "Total billed value to date",
+            h("span",{style:{fontWeight:400,color:"#9a9288",marginLeft:8,fontSize:10}},"(Gurner Design Fees tab, cell E17)")),
+          h("div",{style:{padding:"10px 10px 10px 4px",fontSize:12,fontWeight:600,color:"#2a2520",textAlign:"right",whiteSpace:"nowrap"}},money(feesTotal)),
+          h("div",{style:{padding:"10px 10px 10px 4px",fontSize:11,color:"#7a736a",textAlign:"right",whiteSpace:"nowrap"}},budgetTotal==null?"":money(budgetTotal)),
+          h("div",{style:{gridColumn:"17 / 19"}})
+        );
+      })()
       )
     ),
     // Actions below table
