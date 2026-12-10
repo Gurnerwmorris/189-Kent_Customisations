@@ -815,6 +815,7 @@ function UnitsTab(props){
       sketch:function(u){return u.sketch?1:0;},
       curStatus:function(u){return u.curStatus||"";},
       designFees:function(u){return u.designFees==null?-1:u.designFees;},
+      designBudget:function(u){return u.designBudget==null?-1:u.designBudget;},
       bic:function(u){return u.bic||"";},
       exchanged:function(u){return u.exchanged||"";},
       amalg:function(u){return u.amalgamation||"";},
@@ -853,8 +854,8 @@ function UnitsTab(props){
     ),
     // Table
     h("div",{style:{background:"#ffffff",border:"1px solid #e0dbd2",borderRadius:4,overflowX:"auto"}},
-      h("div",{style:{minWidth:"2140px"}},
-      h("div",{style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 1fr 36px",
+      h("div",{style:{minWidth:"2240px"}},
+      h("div",{style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 100px 1fr 36px",
         padding:"10px 16px",borderBottom:"1px solid #ebe7e0",alignItems:"start"}},
         [
           {label:"Unit",        key:"unit"},
@@ -872,6 +873,7 @@ function UnitsTab(props){
           {label:"Cur. Status", key:"curStatus"},
           {label:"Special Conditions", key:null},
           {label:"Gurner Design Fees", key:"designFees"},
+          {label:"Design Budget", key:"designBudget"},
           {label:"Next Steps",  key:null},
           {label:"",            key:null},
         ].map(function(col){
@@ -896,7 +898,7 @@ function UnitsTab(props){
           var stage=getStage(u);
           var hasAction=!!(u.bic&&u.nextSteps);
           return h("div",{key:u.unit,
-            style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 1fr 36px",
+            style:{display:"grid",gridTemplateColumns:"90px 200px 100px 110px 125px 55px 52px 60px 40px 42px 60px 110px 170px 240px 100px 100px 1fr 36px",
               padding:"0",borderBottom:"1px solid #ebe7e0",transition:"background 0.1s",cursor:"default"}},
             // Unit col
             h("div",{style:{padding:"0 14px",display:"flex",alignItems:"stretch"}},
@@ -984,6 +986,11 @@ function UnitsTab(props){
             h("div",{style:{padding:"10px 10px 10px 4px",fontSize:11,color:"#3a3631",textAlign:"right",whiteSpace:"nowrap"}},
               u.designFees==null ? h("span",{style:{color:"#ccc7be"}},"—")
                 : "$"+Number(u.designFees).toLocaleString("en-AU",{minimumFractionDigits:u.designFees%1?2:0,maximumFractionDigits:2})
+            ),
+            // Design Budget (tracker sheet "Gurner Design Fees", column F "Total Design Budget Provided")
+            h("div",{style:{padding:"10px 10px 10px 4px",fontSize:11,color:"#3a3631",textAlign:"right",whiteSpace:"nowrap"}},
+              u.designBudget==null ? h("span",{style:{color:"#ccc7be"}},"—")
+                : "$"+Number(u.designBudget).toLocaleString("en-AU",{minimumFractionDigits:u.designBudget%1?2:0,maximumFractionDigits:2})
             ),
             // Next Steps
             h("div",{style:{padding:"10px 8px 10px 0",fontSize:11,color:"#666",

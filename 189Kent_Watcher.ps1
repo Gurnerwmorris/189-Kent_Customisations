@@ -150,12 +150,14 @@ function Export-Data {
         # Gurner design fees per unit: sheet "Gurner Design Fees", unit in column B, fee in column E
         # ("Total Billable Value of Hours"), rows from 5 until the "Total" row or a blank unit.
         $designFees = @{}
+        $designBudgets = @{}
         try {
             $fs = $wb.Sheets.Item("Gurner Design Fees")
             for ($fr = 5; $fr -le 200; $fr++) {
                 $fu = "$($fs.Cells($fr, (ColNum "B")).Value2)".Trim()
                 if ($fu -eq "" -or $fu -eq "Total") { break }
                 $designFees[$fu.ToUpper()] = $fs.Cells($fr, (ColNum "E")).Value2
+                $designBudgets[$fu.ToUpper()] = $fs.Cells($fr, (ColNum "F")).Value2   # F: Total Design Budget Provided
             }
         } catch { Write-Host "  (Gurner Design Fees sheet not read: $_)" }
 
@@ -191,7 +193,7 @@ function Export-Data {
                     "layoutDesign:$(XlBool $u.layoutDesign),cad:$(XlBool $u.cad),qsEst:$(XlBool $u.qsEst),confirm:$(XlBool $u.confirm)," +
                     "builder:$(XlBool $u.builder),commercial:$(XlBool $u.commercial)," +
                     "dovApproval:$(XlBool $u.dovApproval),holdSteps:$holdSteps,bic:$(XlStr $u.bic)," +
-                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps),specialConditions:$(XlStrLines $u.specialConditions),designFees:$(XlDec $designFees["$($u.unit)".Trim().ToUpper()])," +
+                    "lead:$(XlStr $u.lead),nextSteps:$(XlStr $u.nextSteps),specialConditions:$(XlStrLines $u.specialConditions),designFees:$(XlDec $designFees["$($u.unit)".Trim().ToUpper()]),designBudget:$(XlDec $designBudgets["$($u.unit)".Trim().ToUpper()])," +
                     "correspondence:$(XlStr $u.correspondence)," +
                     "bespokeLink:$(XlStr $u.bespokeLink)}$comma"
             $lines.Add($line)
